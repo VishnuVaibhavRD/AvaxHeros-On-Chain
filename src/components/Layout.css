@@ -1,0 +1,108 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1a202c;
+  padding: 20px 34px;
+  border-bottom: 2px solid #ffcc00;
+  font-family: 'Cinzel', serif;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-left,
+.navbar-center,
+.navbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-title {
+  color: #ffcc00;
+  font-size: 24px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.navbar-center {
+  gap: 24px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.nav-link {
+  color: #f7fafc;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 18px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  position: relative;
+  box-shadow: 0 0 0px transparent;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 204, 0, 0.1);
+  border: 1px solid #ffcc00;
+  box-shadow: 0 0 6px #ffcc00, 0 0 12px #ff9900;
+  color: #ffcc00;
+}
+
+.connect-wallet-btn {
+  padding: 6px 14px;
+  background: #b22222;
+  color: #fff;
+  border: 2px solid #ffcc00;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.connect-wallet-btn:hover {
+  background: #a30000;
+  transform: scale(1.05);
+}
+
+.wallet-address {
+  font-size: 20px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  font-size: 26px;
+  color: #ffcc00;
+  border: none;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .navbar-links {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .navbar-links.show {
+    display: flex;
+  }
+
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar-wallet {
+    margin-left: auto;
+    margin-top: 10px;
+  }
+}

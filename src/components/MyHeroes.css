@@ -1,0 +1,325 @@
+.my-heroes-container {
+  padding: 20px;
+  color: #fff;
+}
+
+.hero-heading {
+  font-size: 24px;
+  margin-bottom: 20px;
+  font-family: 'Cinzel', serif;
+}
+
+.connect-wallet-btn {
+  padding: 10px 24px;
+  background: linear-gradient(to right, #8B0000, #b22222);
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  border: 2px solid #ffcc00;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
+  transition: all 0.3s ease;
+}
+
+.connect-wallet-btn:hover {
+  background: linear-gradient(to right, #b22222, #8B0000);
+  box-shadow: 0 0 14px rgba(255, 204, 0, 0.9);
+  transform: scale(1.05);
+}
+
+.wallet-address {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #ccc;
+}
+
+.status-text {
+  margin: 10px 0;
+  font-weight: bold;
+  color: #ff0000;
+}
+
+.heroes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.hero-card {
+  width: 220px;
+  padding: 16px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  border: 2px solid;
+  border-image: linear-gradient(to bottom right, #b7791f, #744210) 1;
+  font-family: 'Cinzel', serif;
+  text-align: center;
+  backdrop-filter: brightness(0.95);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #2d3748;
+}
+
+.hero-image {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.hero-title {
+  color: #ffffff;
+  font-size: 16px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.hero-desc {
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.hero-token {
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.hero-level {
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.hero-xp {
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #000000;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+}
+
+.quest-count {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.quest-timer {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 4px;
+}
+
+.quest-button,
+.reset-button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.quest-button {
+  background-color: #ffffff;
+}
+
+.reset-button {
+  background-color: #ffffff;
+}
+
+.quest-button:disabled,
+.reset-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toast-notification {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2d3748;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  z-index: 9999;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1a202c;
+  padding: 12px 24px;
+  border-bottom: 2px solid #ffcc00;
+  font-family: 'Cinzel', serif;
+}
+
+.navbar-title {
+  color: #ffcc00;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 16px;
+}
+
+.nav-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  color: #ffcc00;
+  text-decoration: underline;
+}
+
+.glow-button {
+  background-color: #862020;
+  color: white;
+  font-weight: bold;
+  padding: 6px 14px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 5px #ffffff, 0 0 5px #ffcc00;
+  transition: 0.3s;
+}
+
+.glow-button:hover {
+  background-color: #000000;
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #ffcc00;
+}
+
+.quest-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 10, 10, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.quest-animation-text {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffcc00;
+  text-align: center;
+  padding: 20px;
+  border: 2px solid #ffcc00;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  animation: pulseGlow 1.5s infinite;
+}
+
+@keyframes pulseGlow {
+  0% { text-shadow: 0 0 5px #ffcc00; opacity: 1; }
+  50% { text-shadow: 0 0 12px #ffd700; opacity: 0.8; }
+  100% { text-shadow: 0 0 5px #ffcc00; opacity: 1; }
+}
+
+.page-scroll-wrapper {
+  max-height: 78vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffcc00 #1a1a1a;
+}
+.page-scroll-wrapper::-webkit-scrollbar {
+  width: 10px;
+}
+.page-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: #ffcc00;
+  border-radius: 4px;
+}
+.page-scroll-wrapper::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+/* Fancy Scroll Wrapper for Loots */
+.loot-card {
+  width: 200px;
+  border: 2px solid #ffcc00;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: rgba(26, 32, 44, 0.85);
+  box-shadow: 0 0 12px rgba(255, 204, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.loot-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 18px rgba(255, 204, 0, 0.5);
+}
+
+.loot-image {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  background-color: #000;
+  padding: 8px;
+}
+
+.loot-info {
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.loot-name {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.loot-desc {
+  font-size: 12px;
+  color: #ccc;
+  margin-bottom: 4px;
+}
+
+.loot-id {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.hero-info-box {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-top: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid #ffcc00;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #ffcc00;
+  box-shadow: 0 0 8px #ffcc00;
+  font-size: 14px;
+  text-align: center;
+}
