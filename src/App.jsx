@@ -5,7 +5,11 @@ import QuestHistory from "./components/QuestHistory";
 import MyLoots from "./components/MyLoots";
 import Layout from "./components/Layout";
 import Marketplace from "./components/Marketplace"
+import PvPArena from "./components/PvPArena";
+import BossRaid from './components/BossRaid';
 import backgroundImage from "./assets/background.png";
+import BossDamageLeaderboard from "./components/BossDamageLeaderboard";
+import PvPMatchHistory from "./components/PvPMatchHistory";
 import { WalletProvider } from "./components/WalletContext";
 
 function App() {
@@ -31,6 +35,10 @@ function App() {
               <Route path="history" element={<QuestHistory />} />
               <Route path="loots" element={<MyLoots />} />
               <Route path="marketplace" element={<Marketplace />} />
+              <Route path="arena" element={<PvPArena />} />
+              <Route path="boss-raid" element={<BossRaid />} />
+              <Route path="/boss-leaderboard" element={<BossDamageLeaderboard />} />
+              <Route path="/pvp-history" element={<PvPMatchHistory />} />
             </Route>
           </Routes>
         </Router>

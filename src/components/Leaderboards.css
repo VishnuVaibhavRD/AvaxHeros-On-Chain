@@ -1,0 +1,28 @@
+.leaderboard-page {
+  padding: 40px;
+  font-family: 'Cinzel', serif;
+  color: #f0e6d2;
+  background: linear-gradient(#1b1b1b, #000);
+}
+
+.title {
+  font-size: 30px;
+  color: gold;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.board {
+  margin: 0 auto;
+  max-width: 500px;
+  padding: 16px;
+  border: 2px solid gold;
+  border-radius: 10px;
+  background-color: rgba(44, 0, 0, 0.4);
+}
+
+.entry {
+  padding: 10px 0;
+  border-bottom: 1px solid #aa2222;
+  font-size: 16px;
+}

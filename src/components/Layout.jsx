@@ -39,13 +39,11 @@ export default function Layout() {
     })();
   }, []);
 
-
   return (
     <>
       <nav className="navbar">
         <div className="navbar-title">⚔️ Quai Heros</div>
 
-        {/* Hamburger button (mobile only) */}
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
           ☰
         </button>
@@ -58,6 +56,24 @@ export default function Layout() {
               <Link to="/history" className="nav-link">History</Link>
               <Link to="/loots" className="nav-link">Loots</Link>
               <Link to="/marketplace" className="nav-link">Marketplace</Link>
+
+              {/* ⚔️ PvP Arena Dropdown */}
+              <div className="dropdown">
+                <button className="dropbtn">⚔️ PvP Arena ▾</button>
+                <div className="dropdown-content">
+                  <Link to="/arena">🗡️ Battle</Link>
+                  <Link to="/pvp-history">📜 History</Link>
+                </div>
+              </div>
+
+              {/* 👹 Boss Raid Dropdown */}
+              <div className="dropdown">
+                <button className="dropbtn">👹 Boss Raid ▾</button>
+                <div className="dropdown-content">
+                  <Link to="/boss-raid">🗡️ Boss Fight</Link>
+                  <Link to="/boss-leaderboard">🏆 Leaderboard</Link>
+                </div>
+              </div>
             </>
           )}
         </div>

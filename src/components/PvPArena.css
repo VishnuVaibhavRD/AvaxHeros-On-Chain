@@ -1,0 +1,267 @@
+/* PvPArena.css (beautified and responsive retro style) */
+
+.pvp-arena-layout {
+  display: flex;
+  height: 100vh;
+  background: #0d0d0d;
+  color: #fff;
+  font-family: "Cinzel", serif;
+  overflow: hidden;
+}
+
+.pvp-left-panel,
+.pvp-right-panel {
+  width: 22%;
+  background: #1c1c1c;
+  padding: 24px;
+  border-right: 2px solid #ff4444;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pvp-right-panel {
+  border-left: 2px solid #ff4444;
+}
+
+.pvp-center-panel {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pvp-section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: #ffcc00;
+  text-shadow: 1px 1px 4px #000;
+}
+
+.pvp-match-card {
+  background: rgba(40, 40, 40, 0.9);
+  border: 2px solid #b7791f;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 0 6px #ffcc00;
+  margin-bottom: 12px;
+}
+
+.pvp-match-card p {
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+.pvp-hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.pvp-hero-card {
+  width: 200px;
+  padding: 16px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  border: 2px solid;
+  border-image: linear-gradient(to bottom right, #b7791f, #744210) 1;
+  text-align: center;
+  backdrop-filter: brightness(0.95);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #2d3748;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pvp-hero-card:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 12px #ffcc00;
+}
+
+.pvp-hero-card.selected {
+  outline: 3px solid #ffcc00;
+  box-shadow: 0 0 16px #ffcc00;
+  transform: scale(1.05);
+}
+
+.pvp-hero-img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.pvp-hero-title {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.pvp-hero-token,
+.pvp-hero-level {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.glow-button {
+  background-color: #862020;
+  color: white;
+  font-weight: bold;
+  padding: 8px 16px;
+  border: 1px solid #ffffff;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 5px #ffffff, 0 0 8px #ffcc00;
+  transition: 0.3s ease;
+  margin-top: 12px;
+}
+
+.glow-button:hover {
+  background-color: #000000;
+  transform: scale(1.05);
+  box-shadow: 0 0 14px #ffcc00;
+}
+
+input[type="number"] {
+  background: #000000;
+  color: #ffffff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffcc00;
+  margin-top: 6px;
+  margin-bottom: 10px;
+  width: 20%;
+  font-family: inherit;
+}
+
+.tab-buttons {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  background: #111;
+  color: #fff;
+  padding: 6px 12px;
+  border: 1px solid #ffcc00;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s ease;
+}
+
+.tab-btn:hover {
+  background: #222;
+}
+
+.tab-btn.active {
+  background: #ffcc00;
+  color: #000;
+}
+
+/* === Custom Scrollbar Styles === */
+.pvp-left-panel::-webkit-scrollbar,
+.pvp-center-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pvp-left-panel::-webkit-scrollbar-thumb,
+.pvp-center-panel::-webkit-scrollbar-thumb {
+  background-color: #ffcc00;
+  border-radius: 6px;
+}
+
+.pvp-left-panel::-webkit-scrollbar-track,
+.pvp-center-panel::-webkit-scrollbar-track {
+  background-color: #222;
+}
+
+/* Firefox */
+.pvp-left-panel,
+.pvp-center-panel {
+  scrollbar-width: thin;
+  scrollbar-color: #ffcc00 #222;
+}
+
+.refetch-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #ffcc00;
+  padding: 4px;
+  transition: transform 0.2s;
+}
+
+.refetch-btn:hover {
+  transform: rotate(90deg);
+  color: #ffffff;
+}
+
+/* Toast notification */
+.pvp-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 20, 20, 0.95);
+  color: #ffcc00;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-family: "Cinzel", serif;
+  border: 2px solid #ffcc00;
+  box-shadow: 0 0 10px #ffcc00;
+  z-index: 9999;
+  animation: fadein 0.5s ease;
+}
+
+@keyframes fadein {
+  from {
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.pvp-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-family: "Cinzel", serif;
+  border: 2px solid #ffcc00;
+  background: rgba(20, 20, 20, 0.95);
+  color: #ffcc00;
+  z-index: 9999;
+  box-shadow: 0 0 10px #ffcc00;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.fade-in {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(20px);
+}
