@@ -11,9 +11,9 @@ import bloodImg from "../assets/blood.png";
 import "./MyHeroes.css";
 import "./BossRaid.css";
 
-const BOSS_CONTRACT = "0x2CAaAF84c653B792C04658f6f6DeE5c268F6eAC7";
-const HERO_NFT_ADDRESS = "0xC5b2EeB1d0d0fd5066aAD08a7243Cc3130839f61";
-const DUNGEON_CONTRACT = "0x8ad82b9bD94EC0d3C221c95119563F62caDA3fc2";
+const BOSS_CONTRACT = "0xf2ac89186fbdA03e22c020cD8430Cf04af8E483E";
+const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
+const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
 
 export default function BossRaid() {
   const { walletAddress } = useWallet();
@@ -81,34 +81,50 @@ export default function BossRaid() {
   };
 
   const fetchHeroes = async () => {
-    try {
-      const signer = await provider.getSigner();
-      const heroC = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
-      const dungeonC = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
-      const arenaC = new ethers.Contract(BOSS_CONTRACT, bossRaidAbi.abi, signer);
-      const ids = await heroC.getTokensOfOwner(walletAddress);
-      const list = await Promise.all(
-        ids.map(async (id) => {
+  try {
+    const signer = await provider.getSigner();
+    const heroC = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
+    const dungeonC = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
+    const arenaC = new ethers.Contract(BOSS_CONTRACT, bossRaidAbi.abi, signer);
+
+    const ids = await heroC.getTokensOfOwner(walletAddress);
+
+    const list = await Promise.all(
+      ids.map(async (id) => {
+        try {
+          const [uri, lvl, last, onChainName] = await Promise.all([
+            heroC.tokenURI(id),
+            dungeonC.getHeroLevel(id),
+            arenaC.getHeroLastAttack(id),
+            heroC.heroNames(id), // ✅ get renamed name
+          ]);
+
+          let name = `Hero #${id}`, image = "";
           try {
-            const uri = await heroC.tokenURI(id);
-            const lvl = await dungeonC.getHeroLevel(id);
-            const last = await arenaC.getHeroLastAttack(id);
-            let name = `Hero #${id}`, image = "";
-            try {
-              const md = await fetch(uri.replace("ipfs://", "https://ipfs.io/ipfs/")).then((r) => r.json());
-              name = md.name; image = md.image.replace("ipfs://", "https://ipfs.io/ipfs/");
-            } catch {}
-            return { id: id.toString(), level: Number(lvl), lastAttack: Number(last), name, image };
-          } catch {
-            return null;
-          }
-        })
-      );
-      setHeroes(list.filter(Boolean));
-    } catch {
-      setHeroes([]);
-    }
-  };
+            const md = await fetch(uri.replace("ipfs://", "https://ipfs.io/ipfs/")).then((r) => r.json());
+            name = onChainName || md.name || `Hero #${id}`; // ✅ prioritize renamed name
+            image = md.image?.replace("ipfs://", "https://ipfs.io/ipfs/");
+          } catch {}
+
+          return {
+            id: id.toString(),
+            level: Number(lvl),
+            lastAttack: Number(last),
+            name,
+            image,
+          };
+        } catch {
+          return null;
+        }
+      })
+    );
+
+    setHeroes(list.filter(Boolean));
+  } catch {
+    setHeroes([]);
+  }
+};
+
 
   const attackBoss = async () => {
     if (!selectedHero) return showToast("⚠️ Select a hero first");

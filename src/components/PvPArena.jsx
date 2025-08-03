@@ -7,9 +7,9 @@ import heroCardBg from "../assets/hero-card-bg.png";
 import { useWallet } from "./WalletContext";
 import "./PvPArena.css";
 
-const ARENA_ADDRESS = "0xA7200cc53B6E9A44cfC708b83B2B49408a2f6739";
-const HERO_NFT_ADDRESS = "0xC5b2EeB1d0d0fd5066aAD08a7243Cc3130839f61";
-const DUNGEON_CONTRACT = "0x8ad82b9bD94EC0d3C221c95119563F62caDA3fc2";
+const ARENA_ADDRESS = "0xeD6B99E405Dd0f769427279B363E3cf3920Ec59A";
+const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
+const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
 
 export default function PvPArena() {
   const { walletAddress } = useWallet();
@@ -82,39 +82,41 @@ const hideStatus = () => {
   const convertIPFSToURL = (url) => url.replace("ipfs://", "https://ipfs.io/ipfs/");
 
   const refetchHeroes = async () => {
-    try {
-      const ids = await heroContract.getTokensOfOwner(walletAddress);
-      const heroList = await Promise.all(
-        ids.map(async (id) => {
-          const [level, uri] = await Promise.all([
-            dungeon.getHeroLevel(id),
-            heroContract.tokenURI(id),
-          ]);
+  try {
+    const ids = await heroContract.getTokensOfOwner(walletAddress);
+    const heroList = await Promise.all(
+      ids.map(async (id) => {
+        const [level, uri, onChainName] = await Promise.all([
+          dungeon.getHeroLevel(id),
+          heroContract.tokenURI(id),
+          heroContract.heroNames(id), // ✅ fetch renamed name
+        ]);
 
-          const metadataUrl = convertIPFSToURL(uri);
-          let metadata = { name: `Hero #${id}`, image: "" };
+        const metadataUrl = convertIPFSToURL(uri);
+        let metadata = { name: `Hero #${id}`, image: "" };
 
-          try {
-            const res = await fetch(metadataUrl);
-            metadata = await res.json();
-          } catch (err) {
-            console.warn("❌ Error loading metadata for token", id, metadataUrl);
-          }
+        try {
+          const res = await fetch(metadataUrl);
+          metadata = await res.json();
+        } catch (err) {
+          console.warn("❌ Error loading metadata for token", id, metadataUrl);
+        }
 
-          return {
-            id: id.toString(),
-            level: level.toString(),
-            name: metadata.name || `Hero #${id}`,
-            image: metadata.image ? convertIPFSToURL(metadata.image) : "",
-          };
-        })
-      );
+        return {
+          id: id.toString(),
+          level: level.toString(),
+          name: onChainName || metadata.name || `Hero #${id}`, // ✅ prioritize on-chain name
+          image: metadata.image ? convertIPFSToURL(metadata.image) : "",
+        };
+      })
+    );
 
-      setHeroes(heroList);
-    } catch (err) {
-      console.error("Failed to load heroes:", err);
-    }
-  };
+    setHeroes(heroList);
+  } catch (err) {
+    console.error("Failed to load heroes:", err);
+  }
+};
+
 
   const fetchOpenMatches = async () => {
     const [matches, ids] = await arena.getActiveMatches();

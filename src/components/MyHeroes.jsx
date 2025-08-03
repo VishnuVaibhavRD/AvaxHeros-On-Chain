@@ -7,9 +7,9 @@ import heroCardBg from "../assets/hero-card-bg.png";
 import "./MyHeroes.css";
 import { useWallet } from "../components/WalletContext";
 
-const HERO_NFT_ADDRESS = "0xC5b2EeB1d0d0fd5066aAD08a7243Cc3130839f61";
-const DUNGEON_CONTRACT = "0x8ad82b9bD94EC0d3C221c95119563F62caDA3fc2";
-const MARKETPLACE_ADDRESS = "0x593E601d14ebC467a807Cf8661Ca0995a35EcEA1";
+const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
+const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
+const MARKETPLACE_ADDRESS = "0xAF7894752291b79287F1CdE18c11BA15Bc424Ab0";
 
 export default function MyHeroes() {
   const { walletAddress, heroes, setHeroes, resetTimes, setResetTimes, refreshToken } = useWallet();
@@ -71,35 +71,36 @@ export default function MyHeroes() {
     const tokenURIs = await Promise.all(tokenURIPromises);
 
     const fetchPromises = tokenIds.map(async (tokenIdRaw, i) => {
-      const tokenId = Number(tokenIdRaw);
-      if (listedSet.has(tokenId)) return null; // ❌ Skip listed NFTs
+  const tokenId = Number(tokenIdRaw);
+  if (listedSet.has(tokenId)) return null;
 
-      try {
-        const res = await fetch(convertIPFSToURL(tokenURIs[i]));
-        const metadata = await res.json();
+  try {
+    const res = await fetch(convertIPFSToURL(tokenURIs[i]));
+    const metadata = await res.json();
 
-        const [questCount, xp, level, resetTime] = await Promise.all([
-          questContract.getHeroQuestsToday(tokenId),
-          questContract.getHeroXP(tokenId),
-          questContract.getHeroLevel(tokenId),
-          questContract.getHeroResetTime(tokenId),
-        ]);
+    const [questCount, xp, level, resetTime, onChainName] = await Promise.all([
+      questContract.getHeroQuestsToday(tokenId),
+      questContract.getHeroXP(tokenId),
+      questContract.getHeroLevel(tokenId),
+      questContract.getHeroResetTime(tokenId),
+      heroContract.heroNames(tokenId)  // ⬅️ This is the on-chain name
+    ]);
 
-        resets[tokenId] = Number(resetTime);
-        return {
-          id: tokenId,
-          name: metadata.name || `Hero #${tokenId}`,
-          description: metadata.description || "",
-          image: convertIPFSToURL(metadata.image),
-          quests: Number(questCount),
-          xp: Number(xp),
-          level: Number(level),
-        };
-      } catch (err) {
-        console.warn(`⚠️ Failed to load Hero #${tokenId}:`, err.message);
-        return null;
-      }
-    });
+    resets[tokenId] = Number(resetTime);
+    return {
+      id: tokenId,
+      name: onChainName || metadata.name || `Hero #${tokenId}`, // ⬅️ Prioritize renamed name
+      description: metadata.description || "",
+      image: convertIPFSToURL(metadata.image),
+      quests: Number(questCount),
+      xp: Number(xp),
+      level: Number(level),
+    };
+  } catch (err) {
+    console.warn(`⚠️ Failed to load Hero #${tokenId}:`, err.message);
+    return null;
+  }
+});
 
     const finalData = (await Promise.all(fetchPromises)).filter(Boolean);
     setResetTimes(resets);

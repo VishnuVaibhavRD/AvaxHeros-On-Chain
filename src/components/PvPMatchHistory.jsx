@@ -3,7 +3,7 @@ import { ethers, formatEther } from "ethers";
 import arenaAbi from "../abi/PvPArena.json";
 import "./QuestHistory.css"; // ✅ reuse your styled table
 
-const ARENA_ADDRESS = "0xA7200cc53B6E9A44cfC708b83B2B49408a2f6739";
+const ARENA_ADDRESS = "0xeD6B99E405Dd0f769427279B363E3cf3920Ec59A";
 
 export default function PvPMatchHistory() {
   const [loading, setLoading] = useState(false);

@@ -7,9 +7,9 @@ import heroCardBg from "../assets/hero-card-bg.png";
 import { useWallet } from "./WalletContext";
 import "./MyHeroes.css";
 
-const HERO_NFT_ADDRESS = "0xC5b2EeB1d0d0fd5066aAD08a7243Cc3130839f61";
-const MARKETPLACE_ADDRESS = "0x593E601d14ebC467a807Cf8661Ca0995a35EcEA1";
-const DUNGEON_CONTRACT = "0x8ad82b9bD94EC0d3C221c95119563F62caDA3fc2";
+const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
+const MARKETPLACE_ADDRESS = "0xAF7894752291b79287F1CdE18c11BA15Bc424Ab0";
+const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
 
 export default function Marketplace() {
   const {
@@ -51,17 +51,19 @@ export default function Marketplace() {
 
     const listedPromises = tokenIds.map(async (tokenId, i) => {
       try {
-        const [listing, level] = await Promise.all([
-          market.getListing(tokenId),
-          dungeon.getHeroLevel(tokenId),
-        ]);
+        const [listing, level, onChainName] = await Promise.all([
+  market.getListing(tokenId),
+  dungeon.getHeroLevel(tokenId),
+  hero.heroNames(tokenId), // ✅ fetch on-chain name
+]);
+
 
         const metadata = await fetch(convertIPFSToURL(listedTokenURIs[i])).then(res => res.json());
 
         return {
           tokenId: Number(tokenId),
           image: convertIPFSToURL(metadata.image),
-          name: metadata.name,
+          name: onChainName || metadata.name,
           price: ethers.formatEther(listing.price),
           seller: listing.seller,
           level: Number(level),
@@ -82,17 +84,18 @@ export default function Marketplace() {
       if (listedSet.has(tokenId)) return null;
 
       try {
-        const [tokenURI, level] = await Promise.all([
-          hero.tokenURI(tokenId),
-          dungeon.getHeroLevel(tokenId),
-        ]);
+        const [tokenURI, level, onChainName] = await Promise.all([
+  hero.tokenURI(tokenId),
+  dungeon.getHeroLevel(tokenId),
+  hero.heroNames(tokenId), // ✅ fetch on-chain name
+]);
 
         const metadata = await fetch(convertIPFSToURL(tokenURI)).then(res => res.json());
 
         return {
           tokenId,
           image: convertIPFSToURL(metadata.image),
-          name: metadata.name,
+          name: onChainName || metadata.name,
           level: Number(level),
         };
       } catch {

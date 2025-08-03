@@ -5,7 +5,7 @@ import lootAbi from "../abi/LootNFT.json";
 import { useWallet } from "../components/WalletContext";
 import "./MyHeroes.css"; // ✅ for shared styles like .glow-button and loot styles
 
-const DUNGEON_CONTRACT = "0x8ad82b9bD94EC0d3C221c95119563F62caDA3fc2";
+const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
 
 export default function MyLoots() {
   const { walletAddress, loot, setLoot } = useWallet();
