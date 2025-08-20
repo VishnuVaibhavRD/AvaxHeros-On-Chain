@@ -5,6 +5,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: ['1ece27da4d5a.ngrok-free.app'],
+    allowedHosts: ['cuddly-wolf-heroic.ngrok-free.app'],
   }
 })

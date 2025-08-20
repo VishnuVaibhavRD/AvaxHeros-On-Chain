@@ -114,62 +114,51 @@ export default function MyHeroes() {
 
 
   async function sendToQuest(heroId) {
-    setActiveHeroId(heroId);
-    setStatus(`🛡️ Approving Hero #${heroId} for quest...`);
-    setShowQuestAnimation(true);
-    setQuestResultText("🗡️ Your hero is venturing into the dungeon...");
+  setActiveHeroId(heroId);
+  setStatus(`🛡️ Approving Hero #${heroId} for quest...`);
+  setShowQuestAnimation(true);
+  setQuestResultText("🗡️ Your hero is venturing into the dungeon...");
 
-    try {
-      const provider = new ethers.BrowserProvider(window.okxwallet);
-      const signer = await provider.getSigner();
-      const user = await signer.getAddress();
-      const heroContract = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
-      const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
+  try {
+    const provider = new ethers.BrowserProvider(window.okxwallet);
+    const signer = await provider.getSigner();
+    const user = await signer.getAddress();
 
-      // ✅ Check and approve if needed
-      const isApproved = await heroContract.isApprovedForAll(user, DUNGEON_CONTRACT);
-      if (!isApproved) {
-        const approvalTx = await heroContract.setApprovalForAll(DUNGEON_CONTRACT, true);
-        await approvalTx.wait();
-      }
+    const heroContract = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
+    const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
 
-      // ✅ Start the quest
-      const tx = await questContract.startQuest(heroId, { value: ethers.parseEther("0.05") });
-      await tx.wait();
-
-      const [outcome, reward] = await questContract.getLastOutcome(user);
-      const rewardAvax = ethers.formatEther(reward);
-
-      setQuestResultText(`🎯 Hero #${heroId} → ${outcome} (Reward: ${rewardAvax} AVAX)`);
-
-      const [newCount, newXP, newLevel, newReset] = await Promise.all([
-        questContract.getHeroQuestsToday(heroId),
-        questContract.getHeroXP(heroId),
-        questContract.getHeroLevel(heroId),
-        questContract.getHeroResetTime(heroId),
-      ]);
-
-      setResetTimes((prev) => ({ ...prev, [heroId]: Number(newReset) }));
-      setHeroes((prev) =>
-        prev.map((h) =>
-          h.id === heroId
-            ? { ...h, quests: Number(newCount), xp: Number(newXP), level: Number(newLevel) }
-            : h
-        )
-      );
-
-      setStatus(`✅ Quest complete for Hero #${heroId}`);
-    } catch (err) {
-      setQuestResultText("❌ Quest failed: " + (err.reason || err.message));
-      setStatus("❌ Quest failed.");
-    } finally {
-      setTimeout(() => {
-        setShowQuestAnimation(false);
-        setQuestResultText("");
-      }, 4000);
-      setActiveHeroId(null);
+    // ✅ Ensure approval is set (to avoid transferFrom revert)
+    const isApproved = await heroContract.isApprovedForAll(user, DUNGEON_CONTRACT);
+    if (!isApproved) {
+      const approvalTx = await heroContract.setApprovalForAll(DUNGEON_CONTRACT, true);
+      await approvalTx.wait();
     }
+
+    // ✅ Call startQuest with payment
+    const tx = await questContract.startQuest(heroId, { value: ethers.parseEther("0.05") });
+    await tx.wait();
+
+    // ✅ Fetch outcome
+    const [outcome, reward] = await questContract.getLastOutcome(user);
+    const rewardAvax = ethers.formatEther(reward);
+
+    // ✅ Set toast and refresh hero data
+    setQuestResultText(`🎯 Hero #${heroId} → ${outcome} (Reward: ${rewardAvax} AVAX)`);
+    await refetchHeroes();  // <--- automatically updates XP / Level / Quest count / Reset time
+    setStatus(`✅ Quest complete for Hero #${heroId}`);
+  } catch (err) {
+    console.error("Quest Error:", err);
+    setQuestResultText("❌ Quest failed: " + (err.reason || err.message));
+    setStatus("❌ Quest failed.");
+  } finally {
+    setTimeout(() => {
+      setShowQuestAnimation(false);
+      setQuestResultText("");
+    }, 4000);
+    setActiveHeroId(null);
   }
+}
+
 
   async function resetQuestLimit(heroId) {
     setActiveHeroId(heroId);

@@ -4,7 +4,7 @@ import bossAbi from "../abi/BossRaid.json";
 import { useWallet } from "./WalletContext";
 import "./QuestHistory.css"; // ✅ Reuse same styling
 
-const BOSS_CONTRACT = "xf2ac89186fbdA03e22c020cD8430Cf04af8E483E"; // Replace with actual
+const BOSS_CONTRACT = "0xf2ac89186fbdA03e22c020cD8430Cf04af8E483E"; // Replace with actual
 
 export default function BossDamageLeaderboard() {
   const { walletAddress } = useWallet();
