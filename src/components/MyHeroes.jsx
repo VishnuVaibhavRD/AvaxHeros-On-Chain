@@ -1,3 +1,4 @@
+// src/pages/MyHeroes.jsx (or src/components/MyHeroes.jsx)
 import { useState, useEffect } from "react";
 import { ethers } from "ethers";
 import heroAbi from "../abi/HeroNFT.json";
@@ -7,9 +8,49 @@ import heroCardBg from "../assets/hero-card-bg.png";
 import "./MyHeroes.css";
 import { useWallet } from "../components/WalletContext";
 
-const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
-const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
-const MARKETPLACE_ADDRESS = "0xAF7894752291b79287F1CdE18c11BA15Bc424Ab0";
+// ====== Hard-coded addresses ======
+const BOSS_CONTRACT       = import.meta.env.VITE_BOSS_CONTRACT;
+const HERO_NFT_ADDRESS    = import.meta.env.VITE_HERO_NFT_ADDRESS;
+const DUNGEON_CONTRACT    = import.meta.env.VITE_DUNGEON_CONTRACT;
+const LOOT_CONTRACT       = import.meta.env.VITE_LOOT_CONTRACT;
+const MARKETPLACE_ADDRESS = import.meta.env.VITE_MARKETPLACE_ADDRESS;
+const ARENA_ADDRESS       = import.meta.env.VITE_ARENA_ADDRESS;
+
+// ====== Ethers v5/v6-compatible helpers ======
+function getInjected() { return window.okxwallet || window.ethereum || null; }
+
+async function ensureConnected(provider) {
+  try {
+    if ("send" in provider) {
+      await provider.send("eth_requestAccounts", []);
+    } else if ("request" in provider) {
+      await provider.request({ method: "eth_requestAccounts" });
+    }
+  } catch (_) {}
+}
+
+async function getProvider() {
+  const injected = getInjected();
+  if (!injected) throw new Error("No injected wallet found (OKX/MetaMask).");
+  const provider =
+    "BrowserProvider" in ethers
+      ? new ethers.BrowserProvider(injected)            // v6
+      : new ethers.providers.Web3Provider(injected);    // v5
+  await ensureConnected(provider);
+  return provider;
+}
+
+async function getSigner() {
+  const provider = await getProvider();
+  return await provider.getSigner();
+}
+
+const parseEther = (v) =>
+  "parseEther" in ethers ? ethers.parseEther(v) : ethers.utils.parseEther(v);
+const formatEther = (v) =>
+  "formatEther" in ethers ? ethers.formatEther(v) : ethers.utils.formatEther(v);
+
+// ===================================================
 
 export default function MyHeroes() {
   const { walletAddress, heroes, setHeroes, resetTimes, setResetTimes, refreshToken } = useWallet();
@@ -20,8 +61,8 @@ export default function MyHeroes() {
   const [showQuestAnimation, setShowQuestAnimation] = useState(false);
   const [questResultText, setQuestResultText] = useState("");
 
-  function convertIPFSToURL(ipfsUrl) {
-    return ipfsUrl.replace("ipfs://", "https://ipfs.io/ipfs/");
+  function convertIPFSToURL(ipfsUrl = "") {
+    return ipfsUrl.startsWith("ipfs://") ? ipfsUrl.replace("ipfs://", "https://ipfs.io/ipfs/") : ipfsUrl;
   }
 
   function formatTimeLeft(timestamp) {
@@ -39,138 +80,144 @@ export default function MyHeroes() {
       setResetTimes((prev) => ({ ...prev }));
     }, 1000);
     return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!walletAddress) return;
     refetchHeroes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletAddress, refreshToken]);
 
   async function refetchHeroes() {
-  if (!walletAddress) return;
-  setLoading(true);
+    if (!walletAddress) return;
+    setLoading(true);
 
-  const provider = new ethers.BrowserProvider(window.okxwallet);
-  const signer = await provider.getSigner();
+    try {
+      const signer = await getSigner();
+      const provider = await getProvider();
 
-  const heroContract = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
-  const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
-  const marketContract = new ethers.Contract(MARKETPLACE_ADDRESS, marketAbi.abi, signer);
+      const heroContract    = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
+      const questContract   = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
+      const marketContract  = new ethers.Contract(MARKETPLACE_ADDRESS, marketAbi.abi, signer);
 
-  try {
-    const [tokenIds, listedTokenIds] = await Promise.all([
-      heroContract.getTokensOfOwner(walletAddress),       // ✅ your smart contract function
-      marketContract.getActiveListings()                  // exclude listed NFTs
-    ]);
+      const [tokenIds, listedTokenIds] = await Promise.all([
+        heroContract.getTokensOfOwner(walletAddress),
+        marketContract.getActiveListings()
+      ]);
 
-    const listedSet = new Set(listedTokenIds.map(id => Number(id)));
-    const owned = [];
-    const resets = {};
+      const listedSet = new Set(listedTokenIds.map((id) => Number(id)));
+      const resets = {};
 
-    const tokenURIPromises = tokenIds.map(id => heroContract.tokenURI(id));
-    const tokenURIs = await Promise.all(tokenURIPromises);
+      // Pre-fetch URIs
+      const tokenURIPromises = tokenIds.map((id) => heroContract.tokenURI(id));
+      const tokenURIs = await Promise.all(tokenURIPromises);
 
-    const fetchPromises = tokenIds.map(async (tokenIdRaw, i) => {
-  const tokenId = Number(tokenIdRaw);
-  if (listedSet.has(tokenId)) return null;
+      const fetchPromises = tokenIds.map(async (tokenIdRaw, i) => {
+        const tokenId = Number(tokenIdRaw);
+        if (listedSet.has(tokenId)) return null;
 
-  try {
-    const res = await fetch(convertIPFSToURL(tokenURIs[i]));
-    const metadata = await res.json();
+        try {
+          const metaRes = await fetch(convertIPFSToURL(tokenURIs[i]));
+          const metadata = await metaRes.json().catch(() => ({}));
 
-    const [questCount, xp, level, resetTime, onChainName] = await Promise.all([
-      questContract.getHeroQuestsToday(tokenId),
-      questContract.getHeroXP(tokenId),
-      questContract.getHeroLevel(tokenId),
-      questContract.getHeroResetTime(tokenId),
-      heroContract.heroNames(tokenId)  // ⬅️ This is the on-chain name
-    ]);
+          const [questCount, xp, level, resetTime, onChainName] = await Promise.all([
+            questContract.getHeroQuestsToday(tokenId),
+            questContract.getHeroXP(tokenId),
+            questContract.getHeroLevel(tokenId),
+            questContract.getHeroResetTime(tokenId),
+            heroContract.heroNames(tokenId)
+          ]);
 
-    resets[tokenId] = Number(resetTime);
-    return {
-      id: tokenId,
-      name: onChainName || metadata.name || `Hero #${tokenId}`, // ⬅️ Prioritize renamed name
-      description: metadata.description || "",
-      image: convertIPFSToURL(metadata.image),
-      quests: Number(questCount),
-      xp: Number(xp),
-      level: Number(level),
-    };
-  } catch (err) {
-    console.warn(`⚠️ Failed to load Hero #${tokenId}:`, err.message);
-    return null;
+          resets[tokenId] = Number(resetTime);
+          return {
+            id: tokenId,
+            name: onChainName || metadata.name || `Hero #${tokenId}`,
+            description: metadata.description || "",
+            image: convertIPFSToURL(metadata.image),
+            quests: Number(questCount),
+            xp: Number(xp),
+            level: Number(level)
+          };
+        } catch (err) {
+          console.warn(`⚠️ Failed to load Hero #${tokenId}:`, err?.message || err);
+          return null;
+        }
+      });
+
+      const finalData = (await Promise.all(fetchPromises)).filter(Boolean);
+      setResetTimes(resets);
+      setHeroes(finalData);
+    } catch (err) {
+      console.error("Failed to fetch heroes:", err);
+      setStatus("❌ Failed to fetch heroes.");
+    } finally {
+      setLoading(false);
+    }
   }
-});
-
-    const finalData = (await Promise.all(fetchPromises)).filter(Boolean);
-    setResetTimes(resets);
-    setHeroes(finalData);
-  } catch (err) {
-    console.error("Failed to fetch heroes:", err);
-  } finally {
-    setLoading(false);
-  }
-}
-
 
   async function sendToQuest(heroId) {
-  setActiveHeroId(heroId);
-  setStatus(`🛡️ Approving Hero #${heroId} for quest...`);
-  setShowQuestAnimation(true);
-  setQuestResultText("🗡️ Your hero is venturing into the dungeon...");
+    setActiveHeroId(heroId);
+    setStatus(`🛡️ Approving Hero #${heroId} for quest...`);
+    setShowQuestAnimation(true);
+    setQuestResultText("🗡️ Your hero is venturing into the dungeon...");
 
-  try {
-    const provider = new ethers.BrowserProvider(window.okxwallet);
-    const signer = await provider.getSigner();
-    const user = await signer.getAddress();
+    try {
+      const signer = await getSigner();
+      const user = await signer.getAddress();
 
-    const heroContract = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
-    const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
+      const heroContract  = new ethers.Contract(HERO_NFT_ADDRESS, heroAbi.abi, signer);
+      const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
 
-    // ✅ Ensure approval is set (to avoid transferFrom revert)
-    const isApproved = await heroContract.isApprovedForAll(user, DUNGEON_CONTRACT);
-    if (!isApproved) {
-      const approvalTx = await heroContract.setApprovalForAll(DUNGEON_CONTRACT, true);
-      await approvalTx.wait();
+      // Ensure approval
+      const isApproved = await heroContract.isApprovedForAll(user, DUNGEON_CONTRACT);
+      if (!isApproved) {
+        const approvalTx = await heroContract.setApprovalForAll(DUNGEON_CONTRACT, true);
+        await approvalTx.wait();
+      }
+
+      // 🔹 Read questFee from-chain (no hardcoding)
+      const questFee = await questContract.questFee();
+
+      // Call startQuest with payment
+      const tx = await questContract.startQuest(heroId, { value: questFee });
+      await tx.wait();
+
+      // Outcome
+      const [outcome, reward] = await questContract.getLastOutcome(user);
+      const rewardAvax = formatEther(reward);
+
+      setQuestResultText(`🎯 Hero #${heroId} → ${outcome} (Reward: ${rewardAvax} AVAX)`);
+      await refetchHeroes();
+      setStatus(`✅ Quest complete for Hero #${heroId}`);
+    } catch (err) {
+      console.error("Quest Error:", err);
+      // Give clear hint if treasury empty
+      const reason = err?.reason || err?.error?.message || err?.message || "Quest failed.";
+      setQuestResultText("❌ " + reason);
+      setStatus("❌ Quest failed. " + (reason.includes("Insufficient contract balance")
+        ? "Contract treasury has no AVAX to pay rewards."
+        : ""));
+    } finally {
+      setTimeout(() => {
+        setShowQuestAnimation(false);
+        setQuestResultText("");
+      }, 4000);
+      setActiveHeroId(null);
     }
-
-    // ✅ Call startQuest with payment
-    const tx = await questContract.startQuest(heroId, { value: ethers.parseEther("0.05") });
-    await tx.wait();
-
-    // ✅ Fetch outcome
-    const [outcome, reward] = await questContract.getLastOutcome(user);
-    const rewardAvax = ethers.formatEther(reward);
-
-    // ✅ Set toast and refresh hero data
-    setQuestResultText(`🎯 Hero #${heroId} → ${outcome} (Reward: ${rewardAvax} AVAX)`);
-    await refetchHeroes();  // <--- automatically updates XP / Level / Quest count / Reset time
-    setStatus(`✅ Quest complete for Hero #${heroId}`);
-  } catch (err) {
-    console.error("Quest Error:", err);
-    setQuestResultText("❌ Quest failed: " + (err.reason || err.message));
-    setStatus("❌ Quest failed.");
-  } finally {
-    setTimeout(() => {
-      setShowQuestAnimation(false);
-      setQuestResultText("");
-    }, 4000);
-    setActiveHeroId(null);
   }
-}
-
 
   async function resetQuestLimit(heroId) {
     setActiveHeroId(heroId);
     setStatus(`🔁 Resetting Hero #${heroId}...`);
     try {
-      const provider = new ethers.BrowserProvider(window.okxwallet);
-      const signer = await provider.getSigner();
+      const signer = await getSigner();
       const questContract = new ethers.Contract(DUNGEON_CONTRACT, dungeonAbi.abi, signer);
 
-      const tx = await questContract.resetHeroLimit(heroId, {
-        value: ethers.parseEther("0.02"),
-      });
+      // 🔹 Read resetFee from-chain (no hardcoding)
+      const resetFee = await questContract.resetFee();
+
+      const tx = await questContract.resetHeroLimit(heroId, { value: resetFee });
       await tx.wait();
 
       const [newCount, newReset] = await Promise.all([
@@ -182,6 +229,7 @@ export default function MyHeroes() {
         prev.map((h) => (h.id === heroId ? { ...h, quests: Number(newCount) } : h))
       );
       setResetTimes((prev) => ({ ...prev, [heroId]: Number(newReset) }));
+      setResetErrorByHero((prev) => ({ ...prev, [heroId]: "" }));
       setStatus(`✅ Reset successful`);
     } catch (err) {
       const message = err?.reason || err?.data?.message || err?.message || "Reset failed.";
@@ -208,6 +256,8 @@ export default function MyHeroes() {
             {heroes.map((hero) => {
               const xpFull = hero.xp % 50 === 0 && hero.xp !== 0;
               const questsFull = hero.quests === 3;
+              const hasResetErr = !!resetErrorByHero[hero.id];
+
               return (
                 <div key={hero.id} className="hero-card" style={{ backgroundImage: `url(${heroCardBg})` }}>
                   <img src={hero.image} alt={hero.name} className="hero-image" />
@@ -217,21 +267,43 @@ export default function MyHeroes() {
                   <p className="hero-level">🧠 Level {hero.level}</p>
                   <p className="hero-xp">{hero.xp % 50} / 50 XP</p>
                   <div className="progress-bar-bg">
-                    <div className="progress-bar-fill" style={{ width: `${(hero.xp % 50) * 2}%`, background: xpFull ? "#f6ad55" : "#68d391" }} />
+                    <div
+                      className="progress-bar-fill"
+                      style={{ width: `${(hero.xp % 50) * 2}%`, background: xpFull ? "#f6ad55" : "#68d391" }}
+                    />
                   </div>
+
                   <p className="quest-count">Quests today: {hero.quests}/3</p>
                   <div className="progress-bar-bg">
-                    <div className="progress-bar-fill" style={{ width: `${(hero.quests / 3) * 100}%`, background: questsFull ? "#e53e3e" : "#6b46c1" }} />
+                    <div
+                      className="progress-bar-fill"
+                      style={{ width: `${(hero.quests / 3) * 100}%`, background: questsFull ? "#e53e3e" : "#6b46c1" }}
+                    />
                   </div>
-                  <p className="quest-timer">⏳ Resets in: {resetTimes[hero.id] ? formatTimeLeft(resetTimes[hero.id]) : "Loading..."}</p>
+
+                  <p className="quest-timer">
+                    ⏳ Resets in: {resetTimes[hero.id] ? formatTimeLeft(resetTimes[hero.id]) : "Loading..."}
+                  </p>
+
                   {hero.quests >= 3 ? (
-                    <button onClick={() => resetQuestLimit(hero.id)} disabled={activeHeroId === hero.id} className="glow-button">
-                      {activeHeroId === hero.id ? "⏳ Resetting..." :
-                        resetErrorByHero[hero.id] ? `❌ ${resetErrorByHero[hero.id].slice(0, 25)}` :
-                          "🔁 Reset Limit (0.02 AVAX)"}
+                    <button
+                      onClick={() => resetQuestLimit(hero.id)}
+                      disabled={activeHeroId === hero.id}
+                      className="glow-button"
+                      title={hasResetErr ? resetErrorByHero[hero.id] : "Pay reset fee to reset quests today"}
+                    >
+                      {activeHeroId === hero.id
+                        ? "⏳ Resetting..."
+                        : hasResetErr
+                          ? `❌ ${resetErrorByHero[hero.id].slice(0, 28)}`
+                          : "🔁 Reset Limit"}
                     </button>
                   ) : (
-                    <button onClick={() => sendToQuest(hero.id)} disabled={activeHeroId === hero.id} className="glow-button">
+                    <button
+                      onClick={() => sendToQuest(hero.id)}
+                      disabled={activeHeroId === hero.id}
+                      className="glow-button"
+                    >
                       {activeHeroId === hero.id ? "⏳ Questing..." : "⚔️ Send to Quest"}
                     </button>
                   )}

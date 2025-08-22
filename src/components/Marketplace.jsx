@@ -7,9 +7,12 @@ import heroCardBg from "../assets/hero-card-bg.png";
 import { useWallet } from "./WalletContext";
 import "./MyHeroes.css";
 
-const HERO_NFT_ADDRESS = "0x2D4bb596c53bb7320B5Ac03F740449580b5E5d59";
-const MARKETPLACE_ADDRESS = "0xAF7894752291b79287F1CdE18c11BA15Bc424Ab0";
-const DUNGEON_CONTRACT = "0x10D3d213B06De1da18409d17821e075A92162d25";
+const BOSS_CONTRACT       = import.meta.env.VITE_BOSS_CONTRACT;
+const HERO_NFT_ADDRESS    = import.meta.env.VITE_HERO_NFT_ADDRESS;
+const DUNGEON_CONTRACT    = import.meta.env.VITE_DUNGEON_CONTRACT;
+const LOOT_CONTRACT       = import.meta.env.VITE_LOOT_CONTRACT;
+const MARKETPLACE_ADDRESS = import.meta.env.VITE_MARKETPLACE_ADDRESS;
+const ARENA_ADDRESS       = import.meta.env.VITE_ARENA_ADDRESS;
 
 export default function Marketplace() {
   const {

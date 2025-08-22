@@ -10,6 +10,8 @@ import BossRaid from './components/BossRaid';
 import backgroundImage from "./assets/background.png";
 import BossDamageLeaderboard from "./components/BossDamageLeaderboard";
 import PvPMatchHistory from "./components/PvPMatchHistory";
+import Forge from "./components/Forge";
+import LootAdminPanel from "./components/LootAdminPanel";
 import { WalletProvider } from "./components/WalletContext";
 
 function App() {
@@ -27,20 +29,22 @@ function App() {
         }}
       >
         <Router>
-          <Routes>
-            <Route path="/" element={<Layout />}>
-              <Route index element={<HeroMint />} />
-              <Route path="mint" element={<HeroMint />} />
-              <Route path="my-heroes" element={<MyHeroes />} />
-              <Route path="history" element={<QuestHistory />} />
-              <Route path="loots" element={<MyLoots />} />
-              <Route path="marketplace" element={<Marketplace />} />
-              <Route path="arena" element={<PvPArena />} />
-              <Route path="boss-raid" element={<BossRaid />} />
-              <Route path="/boss-leaderboard" element={<BossDamageLeaderboard />} />
-              <Route path="/pvp-history" element={<PvPMatchHistory />} />
-            </Route>
-          </Routes>
+  <Routes>
+    <Route path="/" element={<Layout />}>
+      <Route index element={<HeroMint />} />
+      <Route path="mint" element={<HeroMint />} />
+      <Route path="my-heroes" element={<MyHeroes />} />
+      <Route path="history" element={<QuestHistory />} />
+      <Route path="loots" element={<MyLoots />} />
+      <Route path="marketplace" element={<Marketplace />} />
+      <Route path="arena" element={<PvPArena />} />
+      <Route path="boss-raid" element={<BossRaid />} />
+      <Route path="boss-leaderboard" element={<BossDamageLeaderboard />} />
+      <Route path="pvp-history" element={<PvPMatchHistory />} />
+      <Route path="forge" element={<Forge />} />            {/* NEW */}
+      <Route path="admin" element={<LootAdminPanel />} />  {/* OWNER-ONLY UI */}
+    </Route>
+  </Routes>
         </Router>
       </div>
     </WalletProvider>

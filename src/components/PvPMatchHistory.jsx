@@ -3,7 +3,12 @@ import { ethers, formatEther } from "ethers";
 import arenaAbi from "../abi/PvPArena.json";
 import "./QuestHistory.css"; // ✅ reuse your styled table
 
-const ARENA_ADDRESS = "0xeD6B99E405Dd0f769427279B363E3cf3920Ec59A";
+const BOSS_CONTRACT       = import.meta.env.VITE_BOSS_CONTRACT;
+const HERO_NFT_ADDRESS    = import.meta.env.VITE_HERO_NFT_ADDRESS;
+const DUNGEON_CONTRACT    = import.meta.env.VITE_DUNGEON_CONTRACT;
+const LOOT_CONTRACT       = import.meta.env.VITE_LOOT_CONTRACT;
+const MARKETPLACE_ADDRESS = import.meta.env.VITE_MARKETPLACE_ADDRESS;
+const ARENA_ADDRESS       = import.meta.env.VITE_ARENA_ADDRESS;
 
 export default function PvPMatchHistory() {
   const [loading, setLoading] = useState(false);
