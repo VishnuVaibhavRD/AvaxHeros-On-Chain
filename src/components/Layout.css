@@ -1,4 +1,33 @@
+/* App Branding */
+.app-branding {
+  background: rgba(26, 32, 44, 0.9);
+  border-bottom: 2px solid #ffcc00;
+  padding: 15px 0;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
 
+.branding-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 34px;
+}
+
+.app-title {
+  color: #ffcc00;
+  font-size: 28px;
+  font-weight: bold;
+  margin: 0 0 5px 0;
+  text-shadow: 0 0 10px #ffcc00;
+}
+
+.app-subtitle {
+  color: #ff9900;
+  font-size: 14px;
+  margin: 0;
+  opacity: 0.9;
+  text-shadow: 0 0 6px #ff9900;
+}
 
 .navbar {
   display: flex;
@@ -11,7 +40,13 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  position: sticky;
+}
+
+.layout-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .navbar-left,
@@ -26,6 +61,16 @@
   font-size: 24px;
   font-weight: bold;
   text-decoration: none;
+}
+
+.navbar-subtitle {
+  color: #ff9900;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  margin-top: -5px;
+  opacity: 0.9;
+  text-shadow: 0 0 4px #ff9900;
 }
 
 .navbar-center {
@@ -73,6 +118,25 @@
   font-size: 20px;
   color: #ffcc00;
   font-weight: bold;
+}
+
+.wallet-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.network-indicator {
+  background: linear-gradient(135deg, #ff6b35, #f7931e);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 4px rgba(255, 107, 53, 0.3);
 }
 
 .menu-toggle {
@@ -184,4 +248,148 @@
   padding-left: 24px;
   box-shadow: inset 0 0 12px #ffcc00;
   border-left: 4px solid #ffcc00;
+}
+
+/* Footer Styles */
+.footer {
+  background: #1a202c;
+  border-top: 2px solid #ffcc00;
+  padding: 20px 0;
+  margin-top: auto;
+  font-family: 'Cinzel', serif;
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  z-index: 999;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 34px;
+}
+
+.footer-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.footer-tech {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tech-label {
+  color: #ffcc00;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tech-value {
+  color: #ff9900;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.footer-branding {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.footer-title {
+  color: #ffcc00;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.footer-powered-by {
+  color: #ff9900;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.footer-network {
+  display: flex;
+  align-items: center;
+}
+
+.network-badge {
+  background: linear-gradient(135deg, #ff6b35, #f7931e);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .footer-content {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+    padding: 0 20px;
+  }
+  
+  .footer {
+    padding: 15px 0;
+  }
+  
+  .footer-title {
+    font-size: 16px;
+  }
+  
+  .network-badge {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+  
+  .app-title {
+    font-size: 24px;
+  }
+  
+  .app-subtitle {
+    font-size: 12px;
+  }
+  
+  .branding-content {
+    padding: 0 20px;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+  .footer {
+    padding: 12px 0;
+    position: fixed;
+    bottom: 0;
+  }
+  
+  .footer-content {
+    gap: 10px;
+    padding: 0 15px;
+  }
+  
+  .footer-title {
+    font-size: 14px;
+  }
+  
+  .network-badge {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  
+  .layout-content {
+    padding-bottom: 80px; /* Account for fixed footer height */
+  }
 }

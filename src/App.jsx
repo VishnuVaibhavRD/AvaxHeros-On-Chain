@@ -12,6 +12,7 @@ import BossDamageLeaderboard from "./components/BossDamageLeaderboard";
 import PvPMatchHistory from "./components/PvPMatchHistory";
 import Forge from "./components/Forge";
 import LootAdminPanel from "./components/LootAdminPanel";
+import ZeroXGaslessDashboard from "./components/0xGaslessDashboard";
 import { WalletProvider } from "./components/WalletContext";
 
 function App() {
@@ -41,8 +42,9 @@ function App() {
       <Route path="boss-raid" element={<BossRaid />} />
       <Route path="boss-leaderboard" element={<BossDamageLeaderboard />} />
       <Route path="pvp-history" element={<PvPMatchHistory />} />
-      <Route path="forge" element={<Forge />} />            {/* NEW */}
-      <Route path="admin" element={<LootAdminPanel />} />  {/* OWNER-ONLY UI */}
+      <Route path="forge" element={<Forge />} />
+      <Route path="admin" element={<LootAdminPanel />} />
+      <Route path="0xgasless" element={<ZeroXGaslessDashboard />} />
     </Route>
   </Routes>
         </Router>

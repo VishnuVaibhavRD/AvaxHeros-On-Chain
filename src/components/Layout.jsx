@@ -42,7 +42,7 @@ export default function Layout() {
   return (
     <>
       <nav className="navbar">
-        <div className="navbar-title">⚔️ Quai Heros</div>
+        <div className="navbar-title">⚔️ AVAX Heroes</div>
 
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
           ☰
@@ -74,15 +74,21 @@ export default function Layout() {
                   <Link to="/boss-leaderboard">🏆 Leaderboard</Link>
                 </div>
               </div>
+
+              {/* 🧠 0xGasless AI Agent */}
+              <Link to="/0xgasless" className="nav-link">🧠 AI Agent</Link>
             </>
           )}
         </div>
 
         <div className="navbar-wallet">
           {walletAddress ? (
-            <span className="wallet-address">
-              {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
-            </span>
+            <div className="wallet-info">
+              <span className="wallet-address">
+                {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+              </span>
+              <span className="network-indicator">AVAX</span>
+            </div>
           ) : (
             <button onClick={connectWallet} className="connect-wallet-btn">🔌 Connect Wallet</button>
           )}
@@ -92,6 +98,18 @@ export default function Layout() {
       <div className="layout-content">
         <Outlet />
       </div>
+      
+             <footer className="footer">
+         <div className="footer-content">
+           <div className="footer-branding">
+             <span className="footer-title">AVAX Heroes</span>
+             <span className="footer-powered-by">Powered by 0xGasless</span>
+           </div>
+           <div className="footer-network">
+             <span className="network-badge">Avalanche Network</span>
+           </div>
+         </div>
+       </footer>
     </>
   );
 }

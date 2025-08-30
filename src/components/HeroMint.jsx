@@ -275,7 +275,7 @@ export default function HeroMint() {
     return (
     <div className="mint-page">
       <div className="left-panel">
-        <h2 className="mint-title">🛡️ Mint a Hero</h2>
+                  <h2 className="mint-title">🛡️ Mint a Hero</h2>
         <div className="treasure-wrapper">
           <img src={treasure} alt="Treasure" className="treasure-image" />
           <div className="sparkle sparkle-1" />
